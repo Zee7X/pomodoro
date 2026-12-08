@@ -22,7 +22,7 @@ export function StatsModal() {
       title={t.stats.title}
       subtitle={t.stats.subtitle}
       closeLabel={t.stats.close}
-      className="max-w-[640px]"
+      className="max-w-[640px] lg:max-w-[880px]"
     >
       <StatsBody />
     </Modal>
@@ -58,75 +58,77 @@ function StatsBody() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5 low:gap-4">
       <div className="grid gap-3 sm:grid-cols-3 sm:gap-4">
         <StatCard label={t.stats.sessionsToday} value={stats ? t.stats.sessions(stats.todaySessions) : '–'} accent />
         <StatCard label={t.stats.focusToday} value={stats ? t.stats.minutes(stats.todayMinutes) : '–'} />
         <StatCard label={t.stats.streak} value={stats ? t.stats.days(stats.streak) : '–'} />
       </div>
 
-      <div className="rounded-3xl border border-hairline bg-subtle p-5 sm:p-6">
-        <h3 className="text-base font-semibold">{t.stats.chartTitle}</h3>
-        {stats && <BarChart bars={stats.last7} />}
-      </div>
+      <div className="grid gap-5 lg:grid-cols-[1.15fr_1fr] lg:gap-6">
+        <div className="rounded-3xl border border-hairline bg-subtle p-5 low:p-4">
+          <h3 className="text-base font-semibold">{t.stats.chartTitle}</h3>
+          {stats && <BarChart bars={stats.last7} />}
+        </div>
 
-      <div>
-        <h3 className="mb-3 text-base font-semibold">{t.stats.perTask}</h3>
-        {stats && stats.perTaskToday.length === 0 && (
-          <p className="rounded-xl bg-subtle px-4 py-4 text-sm text-secondary">{t.stats.emptyToday}</p>
-        )}
-        <ul className="flex flex-col gap-2">
-          {stats?.perTaskToday.map((row) => (
-            <li
-              key={row.taskId ?? 'none'}
-              className="flex items-center justify-between gap-4 rounded-xl bg-subtle px-4 py-3.5 text-sm"
-            >
-              <span className={cx('truncate', !row.title && 'text-secondary italic')}>
-                {row.title ?? (row.taskId ? t.stats.deletedTask : t.stats.noTask)}
-              </span>
-              <span className="tabular shrink-0 text-secondary">
-                {t.stats.perTaskRow(row.sessions, row.minutes)}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      {message && (
-        <p
-          role="status"
-          className={cx(
-            'rounded-xl px-4 py-3 text-sm',
-            message.kind === 'ok' ? 'bg-subtle text-primary' : 'bg-warningbg text-warningtext',
+        <div className="flex min-h-0 flex-col">
+          <h3 className="mb-3 text-base font-semibold">{t.stats.perTask}</h3>
+          {stats && stats.perTaskToday.length === 0 && (
+            <p className="rounded-xl bg-subtle px-4 py-4 text-sm text-secondary">{t.stats.emptyToday}</p>
           )}
-        >
-          {message.text}
-        </p>
-      )}
+          <ul className="scroll-thin flex max-h-48 flex-col gap-2 overflow-y-auto low:max-h-36">
+            {stats?.perTaskToday.map((row) => (
+              <li
+                key={row.taskId ?? 'none'}
+                className="flex items-center justify-between gap-4 rounded-xl bg-subtle px-4 py-3 text-sm"
+              >
+                <span className={cx('truncate', !row.title && 'text-secondary italic')}>
+                  {row.title ?? (row.taskId ? t.stats.deletedTask : t.stats.noTask)}
+                </span>
+                <span className="tabular shrink-0 text-secondary">
+                  {t.stats.perTaskRow(row.sessions, row.minutes)}
+                </span>
+              </li>
+            ))}
+          </ul>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-xs text-secondary">{t.stats.footer}</p>
-        <div className="flex gap-3">
-          <SecondaryButton className="flex-1 sm:flex-none" onClick={() => fileRef.current?.click()}>
-            {t.stats.import}
-          </SecondaryButton>
-          <PrimaryButton
-            className="min-h-11 flex-1 rounded-xl px-5 sm:flex-none"
-            onClick={() => void downloadBackup().catch(reportDbError)}
-          >
-            {t.stats.export}
-          </PrimaryButton>
-          <input
-            ref={fileRef}
-            type="file"
-            accept="application/json,.json"
-            className="hidden"
-            onChange={(e) => {
-              const file = e.target.files?.[0]
-              e.target.value = ''
-              if (file) void onImport(file)
-            }}
-          />
+          {message && (
+            <p
+              role="status"
+              className={cx(
+                'mt-3 rounded-xl px-4 py-3 text-sm',
+                message.kind === 'ok' ? 'bg-subtle text-primary' : 'bg-warningbg text-warningtext',
+              )}
+            >
+              {message.text}
+            </p>
+          )}
+
+          <div className="mt-5 flex flex-col gap-3 lg:mt-auto lg:pt-4">
+            <p className="text-xs text-secondary">{t.stats.footer}</p>
+            <div className="flex gap-3">
+              <SecondaryButton className="flex-1" onClick={() => fileRef.current?.click()}>
+                {t.stats.import}
+              </SecondaryButton>
+              <PrimaryButton
+                className="min-h-11 flex-1 rounded-xl px-5"
+                onClick={() => void downloadBackup().catch(reportDbError)}
+              >
+                {t.stats.export}
+              </PrimaryButton>
+              <input
+                ref={fileRef}
+                type="file"
+                accept="application/json,.json"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0]
+                  e.target.value = ''
+                  if (file) void onImport(file)
+                }}
+              />
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -135,9 +137,9 @@ function StatsBody() {
 
 function StatCard({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
   return (
-    <div className="rounded-2xl border border-hairline bg-subtle px-5 py-4">
+    <div className="rounded-2xl border border-hairline bg-subtle px-5 py-4 low:py-3">
       <p className="text-sm text-secondary">{label}</p>
-      <p className={cx('mt-1 text-[28px] font-semibold', accent && 'text-accent')}>{value}</p>
+      <p className={cx('mt-1 text-[28px] font-semibold low:text-2xl', accent && 'text-accent')}>{value}</p>
     </div>
   )
 }
@@ -148,16 +150,19 @@ function BarChart({ bars }: { bars: DayBar[] }) {
   const summary = t.stats.chartSummary(bars.map((b) => `${label(b)} ${b.minutes}`).join(', '))
 
   return (
-    <figure className="mt-6" aria-label={summary}>
-      <div className="flex h-44 items-end justify-around gap-2" aria-hidden="true">
+    <figure className="mt-4" aria-label={summary}>
+      <div className="flex h-44 items-stretch justify-around gap-2 low:h-32" aria-hidden="true">
         {bars.map((b) => (
           <div key={b.key} className="flex h-full w-full max-w-12 flex-col items-center justify-end">
             <span className={cx('tabular mb-1 text-xs', b.isToday ? 'text-accent' : 'text-secondary')}>
               {b.minutes}
             </span>
             <div
-              className={cx('w-7 rounded-t-md', b.isToday ? 'bg-accent-fill' : 'bg-secondary')}
-              style={{ height: `${Math.max(b.minutes > 0 ? 4 : 0, (b.minutes / max) * 128)}px` }}
+              className={cx('w-7 shrink-0 rounded-t-md', b.isToday ? 'bg-accent-fill' : 'bg-secondary')}
+              style={{
+                // Tinggi area dikurangi baris angka di atas batang.
+                height: b.minutes > 0 ? `max(4px, calc((100% - 1.25rem) * ${b.minutes / max}))` : 0,
+              }}
             />
           </div>
         ))}

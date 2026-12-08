@@ -93,9 +93,9 @@ export function TimerFace() {
   else if (offlineReady && timer.phase === 'focus') cycleText += ` · ${t.timer.offlineReady}`
 
   return (
-    <div className="relative mx-auto flex flex-col items-center justify-center text-center sm:size-[320px] lg:size-[360px]">
+    <div className="relative mx-auto flex shrink-0 flex-col items-center justify-center text-center sm:size-[320px] lg:size-[var(--ring)]">
       <ProgressRing fraction={fraction} />
-      <PhaseIllustration phase={timer.phase} className="sm:scale-90 lg:scale-100" />
+      <PhaseIllustration phase={timer.phase} className="sm:scale-90 lg:scale-100 short:-my-3 short:scale-[0.8] tiny:hidden" />
       <p className="mt-3 h-5 max-w-64 truncate text-sm font-semibold text-accent sm:mt-1">
         {activeTask?.title ?? ''}
       </p>
@@ -151,12 +151,12 @@ export function TimerPanel() {
   return (
     <section
       aria-label={t.appTitle}
-      className="flex flex-col items-center gap-6 px-4 pt-2 pb-6 sm:rounded-3xl sm:border sm:border-hairline sm:bg-surface sm:px-6 sm:py-6 lg:h-full lg:justify-between lg:py-8"
+      className="flex flex-col items-center gap-6 px-4 pt-2 pb-6 sm:rounded-3xl sm:border sm:border-hairline sm:bg-surface sm:px-6 sm:py-6 lg:h-full lg:min-h-0 lg:justify-between lg:py-8 short:gap-4 short:py-5"
     >
       <PhaseTabs />
       <TimerFace />
       <TimerControls />
-      <p className="hidden text-center text-xs whitespace-pre text-secondary lg:block">
+      <p className="hidden text-center text-xs whitespace-pre text-secondary lg:block tiny:hidden">
         {t.timer.shortcutHint}
       </p>
     </section>

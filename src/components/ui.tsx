@@ -99,24 +99,24 @@ export function Modal({
         if (e.target === e.currentTarget) onClose()
       }}
       className={cx(
-        'm-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] overflow-y-auto rounded-3xl border border-hairline bg-surface p-0 text-primary shadow-xl',
+        // Dialog sendiri tidak di-scroll (scrollbar-nya menabrak sudut membulat).
+        // Kalau layar terlalu pendek, hanya isi di bawah judul yang di-scroll.
+        'm-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] flex-col overflow-hidden rounded-3xl border border-hairline bg-surface p-0 text-primary shadow-xl open:flex',
         className,
       )}
     >
-      <div className="p-6 sm:p-8">
-        <div className="mb-6 flex items-start justify-between gap-4">
-          <div>
-            <h2 id={titleId} className="text-2xl font-semibold sm:text-[28px]">
-              {title}
-            </h2>
-            {subtitle && <p className="mt-1 text-sm text-secondary">{subtitle}</p>}
-          </div>
-          <IconButton label={closeLabel} onClick={onClose}>
-            <CloseIcon />
-          </IconButton>
+      <div className="flex shrink-0 items-start justify-between gap-4 px-6 pt-6 pb-5 sm:px-8 sm:pt-7 low:pt-5 low:pb-4">
+        <div>
+          <h2 id={titleId} className="text-2xl font-semibold sm:text-[28px] low:text-2xl">
+            {title}
+          </h2>
+          {subtitle && <p className="mt-1 text-sm text-secondary">{subtitle}</p>}
         </div>
-        {children}
+        <IconButton label={closeLabel} onClick={onClose}>
+          <CloseIcon />
+        </IconButton>
       </div>
+      <div className="scroll-thin min-h-0 overflow-y-auto px-6 pb-6 sm:px-8 sm:pb-7 low:pb-5">{children}</div>
     </dialog>
   )
 }
@@ -135,7 +135,7 @@ export function Toggle({
 }) {
   const id = useId()
   return (
-    <div className="flex min-h-14 items-center justify-between gap-4">
+    <div className="flex min-h-14 items-center justify-between gap-4 low:min-h-12">
       <div>
         <label htmlFor={id} className="text-base">
           {label}
