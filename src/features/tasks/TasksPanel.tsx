@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { CheckIcon, MoreIcon } from '../../components/icons'
 import { PrimaryButton, SecondaryButton } from '../../components/ui'
 import { cx } from '../../lib/cx'
@@ -21,9 +21,9 @@ export function TasksPanel() {
   return (
     <section
       aria-labelledby="tasks-title"
-      className="flex min-h-0 flex-col rounded-t-3xl border-t border-hairline bg-subtle px-4 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:rounded-3xl sm:border sm:bg-surface sm:p-6 lg:h-full lg:px-7 lg:py-7"
+      className="flex min-h-0 flex-col rounded-t-3xl border-t border-hairline bg-subtle px-4 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:rounded-3xl sm:border sm:bg-surface sm:p-6 lg:h-full lg:px-7 lg:py-7 short:py-5"
     >
-      <header className="mb-4 flex items-baseline justify-between gap-4">
+      <header className="mb-4 flex shrink-0 items-baseline justify-between gap-4 short:mb-3">
         <h2 id="tasks-title" className="sr-only text-base font-semibold sm:not-sr-only">
           {t.tasks.title}
         </h2>
@@ -40,7 +40,10 @@ export function TasksPanel() {
       {isEmpty && !adding && <EmptyState onAdd={() => setAdding(true)} />}
 
       {tasks && tasks.length > 0 && (
-        <ul className="flex flex-col gap-3" aria-label={t.tasks.title}>
+        <ul
+          className="scroll-thin -m-1 flex flex-col gap-3 p-1 lg:min-h-0 lg:shrink lg:overflow-y-auto short:gap-2"
+          aria-label={t.tasks.title}
+        >
           {tasks.map((task) =>
             editingId === task.id ? (
               <li key={task.id}>
@@ -61,7 +64,7 @@ export function TasksPanel() {
       )}
 
       {tasks && tasks.length > 0 && (
-        <div className="mt-4 flex items-center justify-between gap-4 text-xs text-secondary">
+        <div className="mt-4 flex shrink-0 items-center justify-between gap-4 text-xs text-secondary lg:mb-4 short:mt-3">
           <span>{doneCount > 0 ? t.tasks.doneInfo(doneCount) : t.tasks.activateHint}</span>
           {doneCount > 0 && (
             <button
@@ -93,7 +96,7 @@ export function TasksPanel() {
         <PrimaryButton
           onClick={() => setAdding(true)}
           disabled={tasks === undefined}
-          className="mt-6 min-h-12 w-full rounded-xl text-sm lg:mt-auto"
+          className="mt-6 min-h-12 w-full shrink-0 rounded-xl text-sm lg:mt-auto"
         >
           <span className="sm:hidden">{t.tasks.addMobile}</span>
           <span className="hidden sm:inline">{t.tasks.add}</span>
@@ -172,6 +175,9 @@ function TaskRow({ task, onEdit }: { task: Task; onEdit: () => void }) {
   )
 }
 
+/** Tinggi menu Ubah/Hapus (2 item × 40px + padding). */
+const MENU_HEIGHT = 90
+
 function TaskMenu({ task, onEdit }: { task: Task; onEdit: () => void }) {
   const [open, setOpen] = useState(false)
   const wrapRef = useRef<HTMLDivElement>(null)
@@ -181,14 +187,42 @@ function TaskMenu({ task, onEdit }: { task: Task; onEdit: () => void }) {
   const setActiveTask = useUi((s) => s.setActiveTask)
   const activeTaskId = useUi((s) => s.activeTaskId)
 
+  // Menu memakai posisi fixed supaya tidak terpotong oleh daftar yang
+  // bisa di-scroll. Kalau ruang di bawah tombol tidak cukup, menu dibuka ke atas.
+  const [pos, setPos] = useState<CSSProperties>({})
+
+  const toggle = () => {
+    if (open) {
+      setOpen(false)
+      return
+    }
+    const r = buttonRef.current?.getBoundingClientRect()
+    if (r) {
+      const right = window.innerWidth - r.right
+      setPos(
+        window.innerHeight - r.bottom < MENU_HEIGHT + 8
+          ? { right, bottom: window.innerHeight - r.top + 4 }
+          : { right, top: r.bottom + 4 },
+      )
+    }
+    setOpen(true)
+  }
+
   useEffect(() => {
     if (!open) return
     firstItemRef.current?.focus()
     const onDown = (e: PointerEvent) => {
       if (!wrapRef.current?.contains(e.target as Node)) setOpen(false)
     }
+    const dismiss = () => setOpen(false)
     document.addEventListener('pointerdown', onDown)
-    return () => document.removeEventListener('pointerdown', onDown)
+    window.addEventListener('resize', dismiss)
+    document.addEventListener('scroll', dismiss, true)
+    return () => {
+      document.removeEventListener('pointerdown', onDown)
+      window.removeEventListener('resize', dismiss)
+      document.removeEventListener('scroll', dismiss, true)
+    }
   }, [open])
 
   const close = () => {
@@ -214,7 +248,7 @@ function TaskMenu({ task, onEdit }: { task: Task; onEdit: () => void }) {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
-        onClick={() => setOpen((v) => !v)}
+        onClick={toggle}
         className="flex size-10 items-center justify-center rounded-lg text-secondary hover:bg-subtle"
       >
         <MoreIcon />
@@ -223,7 +257,8 @@ function TaskMenu({ task, onEdit }: { task: Task; onEdit: () => void }) {
         <div
           id={menuId}
           role="menu"
-          className="absolute top-full right-0 z-20 mt-1 w-36 overflow-hidden rounded-xl border border-hairline bg-surface py-1 shadow-lg"
+          style={pos}
+          className="fixed z-30 w-36 overflow-hidden rounded-xl border border-hairline bg-surface py-1 shadow-lg"
         >
           <button
             ref={firstItemRef}

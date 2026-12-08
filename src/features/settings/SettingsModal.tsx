@@ -5,6 +5,7 @@ import { playSound, unlockAudio } from '../../lib/audio'
 import { notificationPermission, requestNotificationPermission } from '../../lib/notifications'
 import { t } from '../../i18n/id'
 import { useUi } from '../ui/store'
+import { setTheme } from '../ui/theme'
 import { isValidNumber, LIMITS, SOUND_IDS, THEMES, type NumericSettingKey } from './settings'
 import { useSettings } from './store'
 
@@ -17,7 +18,7 @@ export function SettingsModal() {
       onClose={closeModal}
       title={t.settings.title}
       closeLabel={t.settings.close}
-      className="max-w-[480px]"
+      className="max-w-[520px] lg:max-w-[880px]"
     >
       <SettingsBody />
     </Modal>
@@ -33,8 +34,10 @@ function SettingsBody() {
   const volumeId = useId()
 
   return (
-    <div className="flex flex-col">
-      <h3 className="mb-4 text-lg font-semibold">{t.settings.durations}</h3>
+    <div className="grid lg:grid-cols-2 lg:gap-x-10">
+      {/* Kolom kiri: perilaku timer */}
+      <div className="flex flex-col">
+      <h3 className="mb-4 text-lg font-semibold low:mb-3">{t.settings.durations}</h3>
       <div className="grid grid-cols-3 gap-3 sm:gap-4">
         <NumberField field="focusMin" label={t.settings.focus} />
         <NumberField field="shortBreakMin" label={t.settings.shortBreak} />
@@ -47,9 +50,9 @@ function SettingsBody() {
           inline
         />
       </div>
-      <p className="mt-4 text-xs text-secondary">{t.settings.durationNote}</p>
+      <p className="mt-3 text-xs text-secondary low:mt-2">{t.settings.durationNote}</p>
 
-      <hr className="my-5 border-hairline" />
+      <hr className="my-4 border-hairline low:my-3" />
 
       <Toggle
         label={t.settings.autoStartBreaks}
@@ -61,8 +64,12 @@ function SettingsBody() {
         checked={settings.autoStartFocus}
         onChange={(v) => update({ autoStartFocus: v })}
       />
+      </div>
 
-      <div className="flex min-h-14 flex-wrap items-center justify-between gap-3">
+      {/* Kolom kanan: bunyi, notifikasi, tampilan */}
+      <div className="flex flex-col max-lg:mt-1 max-lg:border-t max-lg:border-hairline max-lg:pt-3">
+
+      <div className="flex min-h-14 flex-wrap items-center justify-between gap-3 low:min-h-12">
         <span>{t.settings.sound}</span>
         <Segmented
           label={t.settings.sound}
@@ -76,7 +83,7 @@ function SettingsBody() {
         />
       </div>
 
-      <div className="flex min-h-14 flex-wrap items-center justify-between gap-3">
+      <div className="flex min-h-14 flex-wrap items-center justify-between gap-3 low:min-h-12">
         <label htmlFor={volumeId}>
           {volumePct === 0 ? t.settings.volumeMuted : t.settings.volume(volumePct)}
         </label>
@@ -112,21 +119,20 @@ function SettingsBody() {
         }}
       />
 
-      <div className="flex min-h-14 flex-wrap items-center justify-between gap-3">
+      <div className="flex min-h-14 flex-wrap items-center justify-between gap-3 low:min-h-12">
         <span>{t.settings.theme}</span>
         <Segmented
           label={t.settings.theme}
           value={settings.theme}
           options={THEMES.map((id) => ({ value: id, label: t.settings.themes[id] }))}
-          onChange={(theme) => update({ theme })}
+          onChange={setTheme}
         />
       </div>
 
-      <hr className="my-5 border-hairline" />
-
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-4 lg:mt-auto">
         <SecondaryButton onClick={resetDefaults}>{t.settings.resetDefaults}</SecondaryButton>
         <span className="text-xs text-secondary">{t.settings.autosaved}</span>
+      </div>
       </div>
     </div>
   )
@@ -183,7 +189,7 @@ function NumberField({
         if (!valid) setDraft(String(value))
       }}
       className={cx(
-        'tabular min-h-12 rounded-xl border bg-subtle px-4 text-base outline-none focus-visible:border-accent',
+        'tabular min-h-12 rounded-xl border bg-subtle px-4 text-base outline-none focus-visible:border-accent low:min-h-11',
         valid ? 'border-hairline' : 'border-focus',
         inline ? 'w-20 text-center' : 'w-full',
       )}
@@ -209,8 +215,8 @@ function NumberField({
   }
 
   return (
-    <div className="flex flex-col">
-      <label htmlFor={id} className="mb-2 text-sm text-secondary">
+    <div className="flex flex-col justify-end">
+      <label htmlFor={id} className="mb-2 text-sm text-secondary low:mb-1">
         {label} {t.settings.range(min, max)}
       </label>
       {input}

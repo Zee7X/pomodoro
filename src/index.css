@@ -6,6 +6,31 @@
   --font-sans: 'Nunito Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
+/* Layar laptop yang pendek. Di desktop (lg) seluruh aplikasi dibuat muat
+   dalam satu layar tanpa scroll, jadi jarak dan ukuran dirapatkan di sini.
+   `low` berlaku di semua lebar dan dipakai untuk modal. */
+@custom-variant short (@media (min-width: 64rem) and (max-height: 760px));
+@custom-variant tiny (@media (min-width: 64rem) and (max-height: 600px));
+@custom-variant low (@media (max-height: 760px));
+
+/* Diameter cincin timer di desktop mengikuti tinggi layar.
+   Angka pengurang = tinggi semua elemen lain di kolom timer. */
+@media (min-width: 64rem) {
+  :root {
+    --ring: clamp(240px, calc(100dvh - 400px), 360px);
+  }
+}
+@media (min-width: 64rem) and (max-height: 760px) {
+  :root {
+    --ring: clamp(220px, calc(100dvh - 312px), 360px);
+  }
+}
+@media (min-width: 64rem) and (max-height: 600px) {
+  :root {
+    --ring: clamp(190px, calc(100dvh - 252px), 360px);
+  }
+}
+
 /* Warna aksen mengikuti fase aktif (data-phase di <html>).
    *-fill dipakai untuk latar tombol; di mode gelap nilainya lebih pekat
    daripada warna teks aksen supaya teks putih tetap kontras. */
@@ -64,6 +89,34 @@
       animation-duration: 0.01ms !important;
     }
   }
+}
+
+/* Scrollbar tipis untuk area yang memang bisa di-scroll (daftar tugas panjang,
+   modal di layar sangat pendek). */
+@utility scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-hairline) transparent;
+  overscroll-behavior: contain;
+}
+
+/* Perpindahan tema terang ↔ gelap.
+   Browser dengan View Transitions memakai crossfade seluruh halaman.
+   Browser lain memakai transisi warna lewat kelas sementara di <html>. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 320ms;
+  animation-timing-function: ease-in-out;
+}
+html.theme-fade,
+html.theme-fade *,
+html.theme-fade *::before,
+html.theme-fade *::after {
+  transition:
+    background-color 300ms ease,
+    border-color 300ms ease,
+    color 300ms ease,
+    fill 300ms ease,
+    stroke 300ms ease !important;
 }
 
 @utility tabular {

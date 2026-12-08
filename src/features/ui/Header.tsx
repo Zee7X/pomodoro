@@ -11,14 +11,12 @@ import { IconButton } from '../../components/ui'
 import { useInstallPrompt, useRegisterSWState } from '../../lib/pwa'
 import { t } from '../../i18n/id'
 import { usePip } from '../pip/usePip'
-import { useSettings } from '../settings/store'
 import { useUi } from './store'
-import { useResolvedTheme } from './theme'
+import { setTheme, useResolvedTheme } from './theme'
 
 function useThemeToggle() {
   const resolved = useResolvedTheme()
-  const update = useSettings((s) => s.update)
-  return () => update({ theme: resolved === 'dark' ? 'light' : 'dark' })
+  return () => setTheme(resolved === 'dark' ? 'light' : 'dark')
 }
 
 function Brand() {
@@ -68,7 +66,7 @@ export function Header() {
   const pip = usePip()
 
   return (
-    <header className="px-4 pt-4 sm:px-0 sm:pt-6">
+    <header className="px-4 pt-4 sm:px-0 sm:pt-6 short:pt-4">
       {/* Tablet & desktop */}
       <div className="hidden items-center justify-between gap-4 sm:flex">
         <div className="flex items-center gap-5">
