@@ -31,6 +31,19 @@ if (typeof window !== 'undefined') {
   window.addEventListener('appinstalled', () => usePwa.setState({ installEvent: null }))
 }
 
+/** Aplikasi Pomodoro sering dibiarkan terbuka seharian, jadi cek versi baru berkala. */
+const UPDATE_CHECK_MS = 60 * 60 * 1000
+
+// Service worker baru langsung mengambil alih (lihat src/sw.ts). Kalau itu
+// terjadi saat halaman ini sudah dikendalikan versi lama, halaman ini masih
+// memakai kode lama, jadi tampilkan ajakan muat ulang.
+if (typeof navigator !== 'undefined' && navigator.serviceWorker) {
+  const hadController = Boolean(navigator.serviceWorker.controller)
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (hadController) usePwa.setState({ needRefresh: true, update: () => window.location.reload() })
+  })
+}
+
 /** Mendaftarkan service worker. Dipasang sekali di App. */
 export function usePwaRegistration(): void {
   const {
@@ -38,17 +51,23 @@ export function usePwaRegistration(): void {
     offlineReady: [offlineReady],
     updateServiceWorker,
   } = useRegisterSW({
+    onRegisteredSW: (_url, reg) => {
+      if (!reg) return
+      setInterval(() => void reg.update().catch(() => {}), UPDATE_CHECK_MS)
+    },
     onRegisterError: (err) => console.error('[fokus] service worker gagal didaftarkan', err),
   })
 
   useEffect(() => {
-    usePwa.setState({
-      needRefresh,
+    usePwa.setState((s) => ({
+      needRefresh: s.needRefresh || needRefresh,
       // `offlineReady` dari plugin hanya true saat instalasi pertama. Pada
       // kunjungan berikutnya, halaman yang dikendalikan SW juga siap offline.
       offlineReady: offlineReady || Boolean(navigator.serviceWorker?.controller),
-      update: () => void updateServiceWorker(true),
-    })
+      // Kalau masih ada SW versi lama yang menunggu (dari build sebelumnya),
+      // aktifkan dulu lalu muat ulang. Selain itu cukup muat ulang.
+      update: needRefresh ? () => void updateServiceWorker(true) : s.update,
+    }))
   }, [needRefresh, offlineReady, updateServiceWorker])
 }
 

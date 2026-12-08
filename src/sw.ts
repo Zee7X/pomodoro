@@ -19,8 +19,13 @@ registerRoute(
   }),
 )
 
-// Versi baru tidak langsung aktif. Aplikasi menampilkan "Versi baru tersedia"
-// dan mengirim SKIP_WAITING saat pengguna menekan Muat ulang (FR-P4).
+// Versi baru langsung aktif setelah terpasang, jadi reload biasa sudah
+// memuat versi terbaru. Halaman yang sedang terbuka tidak dimuat ulang
+// diam-diam: aplikasi menampilkan "Versi baru tersedia, muat ulang?" (FR-P4).
+// Status timer, tugas, dan riwayat tersimpan, jadi reload aman kapan saja.
+self.addEventListener('install', () => {
+  void self.skipWaiting()
+})
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') void self.skipWaiting()
 })
