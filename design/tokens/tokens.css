@@ -1,0 +1,36 @@
+/* Theme · Light */
+:root {
+  --bg-canvas: #F5F5F4;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F7F7F5;
+  --border-hairline: #E5E5E3;
+  --text-primary: #1A1A1A;
+  --text-secondary: #595959;
+  --phase-focus: #9E1B1B;
+  --phase-focusfill: #9E1B1B;
+  --phase-shortbreak: #1F4D36;
+  --phase-shortbreakfill: #1F4D36;
+  --phase-longbreak: #264653;
+  --phase-longbreakfill: #264653;
+  --text-onaccent: #FFFFFF;
+  --status-warningbg: #FEF7E6;
+  --status-warningtext: #7A4F01;
+}
+/* Theme · Dark */
+[data-theme="Dark"] {
+  --bg-canvas: #141413;
+  --bg-surface: #1E1E1C;
+  --bg-subtle: #272725;
+  --border-hairline: #333330;
+  --text-primary: #F2F2F0;
+  --text-secondary: #A8A8A3;
+  --phase-focus: #E86868;
+  --phase-focusfill: #B82828;
+  --phase-shortbreak: #52B788;
+  --phase-shortbreakfill: #2D6A4B;
+  --phase-longbreak: #6EA4BF;
+  --phase-longbreakfill: #356072;
+  --text-onaccent: #FFFFFF;
+  --status-warningbg: #2D2518;
+  --status-warningtext: #F3C667;
+}
